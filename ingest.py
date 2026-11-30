@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import BinaryIO
 
 from pypdf import PdfReader
 
@@ -14,7 +15,7 @@ def load_jds() -> list[dict[str, str]]:
     return jds
 
 
-def read_resume(path: str | Path) -> str:
+def read_resume(path: str | Path | BinaryIO) -> str:
     # Join the text from every page of the PDF.
     reader = PdfReader(path)
     return "\n".join(page.extract_text() or "" for page in reader.pages)
