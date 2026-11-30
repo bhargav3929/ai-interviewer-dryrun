@@ -23,3 +23,13 @@ AI Interviewer: An AI-powered mock interview platform that analyzes a candidate'
 - **Database:** Neon PostgreSQL with pgvector and psycopg
 - **PDF:** pypdf
 - **Deployment:** Streamlit Community Cloud
+
+## Deploy for free
+
+1. Push the project to GitHub.
+2. Open [share.streamlit.io](https://share.streamlit.io/), select **New app**, and pick your repository.
+3. Set the main file path to `app.py`.
+4. Open **Advanced settings → Secrets** and paste the `GROQ_API_KEY` and `DATABASE_URL` values.
+5. Select **Deploy**.
+
+For the database, create a project on [Neon](https://neon.tech/), run `CREATE EXTENSION IF NOT EXISTS vector` in its SQL editor, and copy the connection string into `DATABASE_URL`.

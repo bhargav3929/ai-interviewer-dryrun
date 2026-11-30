@@ -6,10 +6,17 @@ import streamlit as st
 import interview
 import questions
 import scorecard
+import store
 from ingest import read_resume
 
 
+@st.cache_resource
+def ensure_jd_indexed() -> int:
+    return store.index_jds()
+
+
 st.set_page_config(page_title="AI Interviewer")
+ensure_jd_indexed()
 st.title("AI Interviewer")
 
 for key, value in {

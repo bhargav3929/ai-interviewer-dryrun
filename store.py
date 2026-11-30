@@ -19,21 +19,13 @@ def embed(text: str) -> Vector:
 def connect() -> psycopg.Connection:
     # Register vector support so psycopg can send and receive embeddings.
     if not DATABASE_URL:
-        raise RuntimeError("DATABASE_URL is missing from .env.")
+        raise RuntimeError("DATABASE_URL is missing from Streamlit secrets or .env.")
     connection = psycopg.connect(DATABASE_URL)
     register_vector(connection)
     return connection
 
 
 def index_jds() -> int:
-    # Keep each chunk beside its source filename.
-    jd_chunks = [
-        (jd["source"], part)
-        for jd in load_jds()
-        for part in chunk(jd["text"])
-    ]
-    embeddings = [embed(part) for _, part in jd_chunks]
-
     with connect() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
@@ -46,8 +38,20 @@ def index_jds() -> int:
                 )
                 """
             )
-            # Start fresh each time this script is indexed.
-            cursor.execute("DELETE FROM jd_chunks")
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtext('ai_interviewer_jd_chunks'))"
+            )
+            cursor.execute("SELECT COUNT(*) FROM jd_chunks")
+            existing_count = cursor.fetchone()[0]
+            if existing_count:
+                return existing_count
+
+            jd_chunks = [
+                (jd["source"], part)
+                for jd in load_jds()
+                for part in chunk(jd["text"])
+            ]
+            embeddings = [embed(part) for _, part in jd_chunks]
             cursor.executemany(
                 "INSERT INTO jd_chunks (source, chunk, embedding) VALUES (%s, %s, %s)",
                 [

@@ -85,7 +85,7 @@ def evaluate_and_save(session_id: str, question: str, answer: str) -> dict:
 
     # Python, not the model, creates the table and saves the answer.
     if not DATABASE_URL:
-        raise RuntimeError("DATABASE_URL is missing from .env.")
+        raise RuntimeError("DATABASE_URL is missing from Streamlit secrets or .env.")
     with psycopg.connect(DATABASE_URL) as connection:
         with connection.cursor() as cursor:
             cursor.execute(
@@ -150,7 +150,7 @@ if __name__ == "__main__":
         print(f"Gaps: {evaluation['gaps']}\n")
 
     if not DATABASE_URL:
-        raise RuntimeError("DATABASE_URL is missing from .env.")
+        raise RuntimeError("DATABASE_URL is missing from Streamlit secrets or .env.")
     with psycopg.connect(DATABASE_URL) as connection:
         with connection.cursor() as cursor:
             cursor.execute("SELECT count(*) FROM answers WHERE session_id = %s", ("demo",))

@@ -2,3 +2,4 @@
 .venv/
 __pycache__/
 data/sample_resume.pdf
+.streamlit/secrets.toml
