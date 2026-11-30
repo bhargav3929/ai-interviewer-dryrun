@@ -1,21 +1,25 @@
 # AI Interviewer
 
-AI Interviewer is a beginner-friendly final-year project where a user pastes a job description and uploads a resume, receives interview questions tailored to the role, answers them in a browser-based interview, and gets a scorecard based on their answers.
+AI Interviewer: An AI-powered mock interview platform that analyzes a candidate's resume and target job description, conducts personalized interviews, evaluates answers, and generates a job-readiness scorecard.
 
 ## Modules
 
-- **ingest** — Read the job description and extract text from the uploaded resume.
-- **questions** — Generate role-specific interview questions.
-- **interview** — Present questions in the browser and save each answer.
-- **score** — Evaluate answers and create a scorecard.
-- **api** — Provide backend endpoints with FastAPI.
-- **ui** — Build the user interface with Streamlit.
+- **Resume Parser:** Extracts structured information from uploaded PDF resumes.
+- **Job Description Analyzer:** Identifies required skills and qualifications.
+- **Embedding Module:** Converts job description chunks into vector embeddings.
+- **RAG Retrieval Module:** Retrieves relevant job requirements using pgvector similarity search.
+- **Question Generator:** Generates personalized interview questions using Gemini.
+- **Interview Engine:** Manages the question-by-question interview flow.
+- **Answer Evaluator:** Scores answers using a consistent evaluation rubric.
+- **Function Calling Module:** Converts evaluation results into structured function arguments.
+- **Database Module:** Stores interview questions, answers, scores, and skill gaps.
+- **Scorecard Module:** Calculates and displays interview performance and job-readiness insights.
 
-## Free stack
+## Tech stack
 
-- Python
-- FastAPI
-- Streamlit
-- Gemini API free tier
-- Neon Postgres + pgvector
-- Streamlit Community Cloud
+- **Python:** FastAPI backend and Streamlit frontend
+- **AI:** Google Gemini API, Gemini embeddings, and function calling
+- **RAG:** Direct Python implementation
+- **Database:** Neon PostgreSQL with pgvector and psycopg
+- **PDF:** pypdf
+- **Deployment:** Streamlit Community Cloud
