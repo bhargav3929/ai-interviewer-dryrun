@@ -1,0 +1,5 @@
+Artificial Intelligence Engineer — Cognizant, Hyderabad (fresher, 0 years)
+Role Overview: Design and deployment of Agentic AI solutions. Agentic AI Development: design and deploy autonomous agents using Azure AI Agent Service and related tools.
+Required Qualifications: Graduate / Postgraduate. Strong proficiency in Python for AI workflows, APIs, and automation. Understanding of agent orchestration, stateful logic, decision systems, and tool-using agents. Familiarity with prompt engineering, RAG, or LLM fine-tuning. Knowledge of cloud-native architecture, APIs, event-driven systems, and secure deployments.
+Technical Skills: Python (core scripting for pipelines, agent logic, and orchestration); JavaScript/TypeScript for AI-embedded apps; API & data standards; C#/.NET (preferred); visualization with D3.js or Chart.js (preferred).
+Key skills: Python, Javascript, Prompt Engineering, Cloud Native.
