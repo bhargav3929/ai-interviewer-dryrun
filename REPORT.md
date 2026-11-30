@@ -110,14 +110,14 @@ The implementation uses free/local components where possible: fastembed runs emb
 
 | Test case | Input | Expected result | Actual |
 |---|---|---|---|
-| Upload resume | Valid PDF from `data/sample_resume.pdf` | `read_resume()` returns non-empty text and the app starts the interview | see tests.py |
-| Generate questions | Job description and resume, `n=5` | Exactly five JSON objects with string `question` and `skill` fields | see tests.py |
-| Answer scored and saved | A relevant candidate answer and session ID | Tool result is valid; one matching row is inserted with a score and gaps | see tests.py |
-| “I do not know” scored 0 | Question plus answer “I do not know” | Evaluation is 0–2 using the rubric, preferably 0, and the row is saved | see tests.py |
-| Scorecard computed | Several saved answers for one session | Interview score is the average answer score × 10, plus match, missing skills, project line, and per-question rows | see tests.py |
-| Search returns relevant chunk | Query about RAG and vector databases | Search returns stored JD chunks ranked by cosine distance | see tests.py |
+| Upload resume | Valid PDF from `data/sample_resume.pdf` | `read_resume()` returns non-empty text and the app starts the interview | PASS — extracted non-empty text |
+| Generate questions | Job description and resume, `n=5` | Exactly five JSON objects with string `question` and `skill` fields | PASS — received five valid objects |
+| Answer scored and saved | A relevant candidate answer and session ID | Tool result is valid; one matching row is inserted with a score and gaps | PASS — saved one answer with score and gaps |
+| “I do not know” scored 0 | Question plus answer “I do not know” | Evaluation is 0–2 using the rubric, preferably 0, and the row is saved | PASS — score 0/10 and row saved |
+| Scorecard computed | Several saved answers for one session | Interview score is the average answer score × 10, plus match, missing skills, project line, and per-question rows | PASS — score 25.0/100 and scorecard fields returned |
+| Search returns relevant chunk | Query about RAG and vector databases | Search returns stored JD chunks ranked by cosine distance | PASS — found three relevant Evnek chunks |
 
-The repository does not currently contain `tests.py`; “see tests.py” is therefore recorded as the requested test-artifact reference, not as evidence that these tests have been added or executed.
+All six tests passed with `python3 tests.py`. The script removed the two answer rows for its `test` session after the run.
 
 ## 9. Limitations
 
