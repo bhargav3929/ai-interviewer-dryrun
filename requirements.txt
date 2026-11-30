@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+streamlit
+google-genai
+psycopg[binary]
+pgvector
+pypdf
+python-dotenv
+httpx
