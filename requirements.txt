@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 streamlit
 google-genai
+groq
 psycopg[binary]
 pgvector
 pypdf
