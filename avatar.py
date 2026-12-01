@@ -4,7 +4,7 @@ from config import BEY_API_KEY
 
 
 BASE_URL = "https://api.bey.dev"
-AVATAR_ID = "6a2c8805-d15d-4b57-b98d-699c05a4d624"
+AVATAR_ID = "2ed7477f-3961-4ce1-b331-5e4530c55a57"
 
 
 def _headers() -> dict[str, str]:

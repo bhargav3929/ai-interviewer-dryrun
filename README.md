@@ -9,6 +9,7 @@ AI Interviewer: An AI-powered mock interview platform that analyzes a candidate'
 - **Embedding Module:** Converts job description chunks into vector embeddings.
 - **RAG Retrieval Module:** Retrieves relevant job requirements using pgvector similarity search.
 - **Question Generator:** Generates personalized interview questions using Gemini.
+- **Avatar (`avatar.py`):** Conducts a face-to-face video interview with an AI avatar.
 - **Interview Engine:** Manages the question-by-question interview flow.
 - **Answer Evaluator:** Scores answers using a consistent evaluation rubric.
 - **Function Calling Module:** Converts evaluation results into structured function arguments.
@@ -29,7 +30,8 @@ AI Interviewer: An AI-powered mock interview platform that analyzes a candidate'
 1. Push the project to GitHub.
 2. Open [share.streamlit.io](https://share.streamlit.io/), select **New app**, and pick your repository.
 3. Set the main file path to `app.py`.
-4. Open **Advanced settings → Secrets** and paste the `GROQ_API_KEY` and `DATABASE_URL` values.
-5. Select **Deploy**.
+4. Get a free Beyond Presence key from [app.bey.dev](https://app.bey.dev) → `BEY_API_KEY`.
+5. Open **Advanced settings → Secrets** and add `GROQ_API_KEY`, `DATABASE_URL`, and `BEY_API_KEY`.
+6. Select **Deploy**.
 
 For the database, create a project on [Neon](https://neon.tech/), run `CREATE EXTENSION IF NOT EXISTS vector` in its SQL editor, and copy the connection string into `DATABASE_URL`.

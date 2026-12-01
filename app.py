@@ -2,12 +2,14 @@ from io import BytesIO
 from uuid import uuid4
 
 import streamlit as st
+import streamlit.components.v1 as components
 
+import avatar
+import ingest
 import interview
 import questions
 import scorecard
 import store
-from ingest import read_resume
 
 
 @st.cache_resource
@@ -21,11 +23,16 @@ st.title("AI Interviewer")
 
 for key, value in {
     "page": "Start",
+    "messages": [{"role": "assistant", "content": "Hi! Say your name."}],
+    "name": "",
+    "role": "",
     "questions": [],
     "question_index": 0,
     "session_id": None,
     "jd_text": "",
     "resume_text": "",
+    "agent_id": None,
+    "call_messages": [],
     "scorecard": None,
 }.items():
     if key not in st.session_state:
@@ -34,27 +41,74 @@ for key, value in {
 
 if st.session_state.page == "Start":
     st.header("Start")
-    jd_text = st.text_area("Paste the job description", height=220)
-    resume_file = st.file_uploader("Upload your resume (PDF)", type=["pdf"])
+    mode = st.radio(
+        "Interview mode",
+        ["Video (avatar)", "Text"],
+        horizontal=True,
+        key="interview_mode",
+    )
 
-    if st.button("Start Interview", type="primary"):
-        if not jd_text.strip():
-            st.error("Paste a job description before starting.")
-        elif resume_file is None:
-            st.error("Upload a PDF resume before starting.")
-        else:
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.write(message["content"])
+
+    if not st.session_state.name:
+        prompt = "Say your name."
+    elif not st.session_state.role:
+        prompt = "What role are you applying for?"
+    else:
+        prompt = None
+
+    if prompt:
+        reply = st.chat_input(prompt)
+        if reply:
+            reply = reply.strip()
+            if reply:
+                st.session_state.messages.append({"role": "user", "content": reply})
+                if not st.session_state.name:
+                    st.session_state.name = reply
+                    response = f"Nice to meet you, {reply}. What role are you applying for?"
+                else:
+                    st.session_state.role = reply
+                    response = "Great. Upload your resume (PDF) below."
+                st.session_state.messages.append(
+                    {"role": "assistant", "content": response}
+                )
+                st.rerun()
+
+    if st.session_state.name and st.session_state.role:
+        resume_file = st.file_uploader("Upload your resume (PDF)", type=["pdf"])
+        if resume_file is not None:
             try:
-                resume_text = read_resume(BytesIO(resume_file.getvalue()))
+                resume_text = ingest.read_resume(BytesIO(resume_file.getvalue()))
                 if not resume_text.strip():
                     raise ValueError("No readable text was found in the uploaded PDF.")
-                generated_questions = questions.generate_questions(
-                    jd_text, resume_text, n=5
+
+                relevant_chunks = store.search(st.session_state.role, k=4)
+                jd_text = "\n\n".join(
+                    f"Source: {source}\n{chunk}" for source, chunk in relevant_chunks
                 )
+                if not jd_text.strip():
+                    raise ValueError("No job description chunks were found for that role.")
+
+                generated_questions = questions.generate_questions(
+                    jd_text, resume_text, n=3
+                )
+                agent_id = None
+                if mode == "Video (avatar)":
+                    agent_id = avatar.create_interviewer(
+                        st.session_state.name,
+                        st.session_state.role,
+                        [item["question"] for item in generated_questions],
+                    )
+
                 st.session_state.jd_text = jd_text
                 st.session_state.resume_text = resume_text
                 st.session_state.questions = generated_questions
                 st.session_state.question_index = 0
                 st.session_state.session_id = uuid4().hex
+                st.session_state.agent_id = agent_id
+                st.session_state.call_messages = []
                 st.session_state.scorecard = None
                 st.session_state.page = "Interview"
                 st.rerun()
@@ -62,30 +116,65 @@ if st.session_state.page == "Start":
                 st.error(f"Could not start the interview: {error}")
 
 elif st.session_state.page == "Interview":
-    st.header("Interview")
-    index = st.session_state.question_index
-    total = len(st.session_state.questions)
-    st.progress((index + 1) / total)
-    st.write(f"Question {index + 1} of {total}")
-    question = st.session_state.questions[index]["question"]
-    st.subheader(question)
+    if st.session_state.agent_id:
+        st.header(f"Interview for {st.session_state.role}: {st.session_state.name}")
+        st.write(
+            "Allow camera and microphone access, then click **Start Conversation**. "
+            "The interview lasts about 90 seconds."
+        )
+        components.iframe(avatar.call_url(st.session_state.agent_id), height=620)
 
-    with st.form(key=f"answer_form_{index}"):
-        answer = st.text_area("Your answer", height=180)
-        submitted = st.form_submit_button("Submit")
+        if st.button("I finished the interview"):
+            try:
+                call = avatar.latest_call(st.session_state.agent_id)
+                status = call.get("status") if isinstance(call, dict) else None
+                call_id = call.get("id") if isinstance(call, dict) else None
+                if (
+                    not call
+                    or not isinstance(status, dict)
+                    or status.get("type") != "completed"
+                ):
+                    st.warning(
+                        "The call has not ended yet, wait a few seconds and click again"
+                    )
+                else:
+                    if not isinstance(call_id, str):
+                        raise ValueError("The completed call did not include a call id.")
+                    messages = avatar.transcript(call_id)
+                    for question, answer in avatar.pairs(messages):
+                        interview.evaluate_and_save(
+                            st.session_state.session_id, question, answer
+                        )
+                    st.session_state.call_messages = messages
+                    st.session_state.page = "Scorecard"
+                    st.rerun()
+            except Exception as error:
+                st.error(f"Could not finish the interview: {error}")
+    else:
+        index = st.session_state.question_index
+        total = len(st.session_state.questions)
+        st.header("Interview")
+        st.progress((index + 1) / total)
+        st.write(f"Question {index + 1} of {total}")
+        question = st.session_state.questions[index]["question"]
+        st.subheader(question)
 
-    if submitted:
-        try:
-            interview.evaluate_and_save(
-                st.session_state.session_id, question, answer
-            )
-            if index + 1 == total:
-                st.session_state.page = "Scorecard"
-            else:
-                st.session_state.question_index = index + 1
-            st.rerun()
-        except Exception as error:
-            st.error(f"Could not submit your answer: {error}")
+        with st.form(key=f"answer_form_{index}"):
+            answer = st.text_area("Your answer", height=180)
+            submitted = st.form_submit_button("Submit")
+
+        if submitted:
+            try:
+                interview.evaluate_and_save(
+                    st.session_state.session_id, question, answer
+                )
+                if index + 1 == total:
+                    st.session_state.page = "Scorecard"
+                else:
+                    st.session_state.question_index = index + 1
+                st.rerun()
+            except Exception as error:
+                st.error(f"Could not submit your answer: {error}")
 
 elif st.session_state.page == "Scorecard":
     st.header("Final Scorecard")
@@ -114,3 +203,10 @@ elif st.session_state.page == "Scorecard":
 
     st.subheader("Question-by-question results")
     st.dataframe(result["per_question"], use_container_width=True, hide_index=True)
+
+    if st.session_state.call_messages:
+        with st.expander("Transcript"):
+            for message in st.session_state.call_messages:
+                sender = message.get("sender", "unknown")
+                text = message.get("message", "")
+                st.write(f"**{sender}:** {text}")
