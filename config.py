@@ -19,6 +19,7 @@ def _get_setting(name: str) -> str | None:
 
 
 GROQ_API_KEY = _get_setting("GROQ_API_KEY")
+BEY_API_KEY = _get_setting("BEY_API_KEY")
 GEMINI_API_KEY = _get_setting("GEMINI_API_KEY")
 DATABASE_URL = _get_setting("DATABASE_URL")
 
