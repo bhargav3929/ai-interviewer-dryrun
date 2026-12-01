@@ -47,6 +47,19 @@ if st.session_state.page == "Start":
         horizontal=True,
         key="interview_mode",
     )
+    create_avatar = mode == "Video (avatar)"
+    if create_avatar:
+        try:
+            minutes = avatar.minutes_left()
+            st.caption(f"Free interview minutes left this month: {minutes:.1f}")
+            if minutes < 2:
+                st.warning(
+                    "Not enough free minutes for a video interview this month; "
+                    "switch to Text mode or wait for the reset."
+                )
+                create_avatar = False
+        except Exception:
+            pass
 
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
@@ -95,7 +108,7 @@ if st.session_state.page == "Start":
                     jd_text, resume_text, n=3
                 )
                 agent_id = None
-                if mode == "Video (avatar)":
+                if create_avatar:
                     agent_id = avatar.create_interviewer(
                         st.session_state.name,
                         st.session_state.role,

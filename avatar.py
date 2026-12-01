@@ -17,6 +17,14 @@ def _headers() -> dict[str, str]:
     return {"x-api-key": BEY_API_KEY}
 
 
+def minutes_left() -> float:
+    with httpx.Client(base_url=BASE_URL, headers=_headers(), timeout=30.0) as client:
+        response = client.get("/v1/usage")
+        response.raise_for_status()
+    result = response.json()
+    return result["remaining_seconds"] / 60
+
+
 def create_interviewer(candidate_name: str, role: str, questions: list[str]) -> str:
     numbered_questions = "\n".join(
         f"{number}. {question}" for number, question in enumerate(questions, start=1)
